@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mi universo</title><style>body{margin:0;background:#030005;overflow:hidden;font-family:Arial;color:#e9d5ff}canvas{display:block;touch-action:none}header{position:absolute;top:7%;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 20px #9333ea}h1{font-size:clamp(20px,5vw,36px);font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:1px}footer{position:absolute;bottom:5%;width:100%;text-align:center;font-size:12px;opacity:.65;pointer-events:none}header,footer{z-index:2}footer{pointer-events:auto}button{background:#321653;color:#f3e8ff;border:1px solid #c084fc;border-radius:24px;padding:12px 22px;cursor:pointer;font:inherit}dialog{background:#160b26;color:#f3e8ff;border:1px solid #c084fc;border-radius:20px;padding:30px;max-width:min(420px,75vw);text-align:center;box-shadow:0 0 45px #9333ea;font:18px/1.6 Georgia,serif}dialog::backdrop{background:#0009}</style></head><body><header><h1>Feliz cumpleaños, mi querido Riri ♡</h1></header><footer><button id="openLetter"><span style="display:block;font-size:65px;filter:drop-shadow(0 0 15px #a855f7);">🎁</span>
+<span>Una sorpresa para ti</span> ♡</button><p>Desliza para explorar nuestro universo</p></footer><dialog id="letter"><h2>Mi querido Riri ♡</h2><p>Quiero que hoy sientas la misma felicidad que yo sentí cuando hiciste mi cumpleaños un día tan especial. Espero poder devolverte un poquito de toda esa ilusión que me regalaste.</p><p>Feliz cumpleaños, mi querido Riri.</p><button id="closeLetter">Cerrar ♡</button></dialog><script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(renderer.domElement);
+const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d');const gr=cx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'white');gr.addColorStop(.15,'white');gr.addColorStop(.35,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,0,64,64);const tex=new THREE.CanvasTexture(cv);
+function particles(n,fn,size){const p=[],colors=[];for(let i=0;i<n;i++){const [x,y,z,c]=fn(i);p.push(x,y,z);colors.push(c.r,c.g,c.b)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));return new THREE.Points(geo,new THREE.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));}
+const pink=()=>new THREE.Color().setHSL(.72+Math.random()*.08,.95,.62+Math.random()*.35);
+const galaxy=particles(26000,i=>{let r=Math.random()**.7*17,a=i%3*2*Math.PI/3+r*.52+(Math.random()-.5)*(.35+r*.055);return [r*Math.cos(a),(Math.random()-.5)*(.2+r*.055),r*Math.sin(a),pink()]},.21);scene.add(galaxy);
+const heart=particles(10500,i=>{let a=Math.random()*Math.PI*2,r=i<4400? .96+Math.random()*.06:Math.sqrt(Math.random())*.83;return [16*Math.sin(a)**3*.29*r,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*.29*r,(Math.random()-.5)*.8,pink()]},.24);heart.position.y=6;scene.add(heart);
+scene.add(particles(1800,()=>[(Math.random()-.5)*100,(Math.random()-.5)*65,(Math.random()-.5)*100,new THREE.Color(0x68518f)],.11));
+const ring=new THREE.Mesh(new THREE.RingGeometry(.8,1.3,96),new THREE.MeshBasicMaterial({color:0xc084fc,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.12;scene.add(ring);
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0x9333ea,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.set(8,8,1);glow.position.y=.1;scene.add(glow);
+const shape=new THREE.Shape();shape.moveTo(0,-.8);shape.bezierCurveTo(-1.7,.3,-.8,1.4,0,.65);shape.bezierCurveTo(.8,1.4,1.7,.3,0,-.8);const heartGeo=new THREE.ShapeGeometry(shape);const heartMat=new THREE.MeshBasicMaterial({color:0xa855f7,side:THREE.DoubleSide});const heartGroup=[];
+for(let i=0;i<32;i++){const heartMesh=new THREE.Mesh(heartGeo,heartMat);heartMesh.userData={radius:4+Math.random()*14,angle:Math.random()*Math.PI*2,ySpeed:.006+Math.random()*.012,yOffset:(Math.random()-.5)*6};heartMesh.scale.setScalar(.15+Math.random()*.22);scene.add(heartMesh);heartGroup.push(heartMesh)}
+const phrases=['Feliz cumpleaños','Mi querido Riri','Mi universo','Amor de mi vida','Mi cuchurrumin','T.estimo','Mi chico lindo','uwu'];const labels=phrases.map((phrase,i)=>{const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');x.font='bold 72px Georgia';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#9333ea';x.shadowBlur=22;x.fillStyle='#e9d5ff';x.fillText(phrase,512,64,980);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(10,1.25,1);scene.add(s);return s});
+let angle=0,elevation=.32,drag=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(drag){angle-=(e.clientX-lastX)*.006;elevation=Math.max(.08,Math.min(1,elevation+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+const letter=document.getElementById("letter");document.getElementById("openLetter").onclick=()=>letter.showModal();document.getElementById("closeLetter").onclick=()=>letter.close();let startX=0,startY=0;renderer.domElement.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY});renderer.domElement.addEventListener("pointerup",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)return;const v=heart.position.clone().project(camera);const x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;if(Math.hypot(e.clientX-x,e.clientY-y)<Math.min(innerWidth,innerHeight)*.16)letter.showModal()});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(!drag)angle+=.0015;const dist=innerWidth<innerHeight?43:32;camera.position.set(Math.sin(angle)*dist*Math.cos(elevation),5+dist*Math.sin(elevation),Math.cos(angle)*dist*Math.cos(elevation));camera.lookAt(0,3,0);galaxy.rotation.y=t*.12;heart.rotation.y=angle+Math.sin(t*.6)*.4;heart.scale.setScalar(1.24+.065*Math.sin(t*3));heart.position.y=7+.25*Math.sin(t);heartGroup.forEach((m,i)=>{const d=m.userData,a=d.angle+t*d.ySpeed*10;m.position.set(Math.cos(a)*d.radius,d.yOffset*.5+1+Math.sin(t+i)*.6,Math.sin(a)*d.radius);m.quaternion.copy(camera.quaternion)});labels.forEach((s,i)=>{let a=i/labels.length*Math.PI*2+t*.12,r=9+i%3*3;s.position.set(Math.cos(a)*r,.7+i%2,Math.sin(a)*r)});renderer.render(scene,camera)}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+<audio id="musica" src="musica.mp3" loop></audio>
+
+<button id="botonMusica" onclick="controlMusica()"
+style="position:fixed; bottom:25px; right:25px;
+background:#6d28d9; color:white; border:1px solid #c084fc;
+border-radius:30px; padding:12px 20px; cursor:pointer;
+z-index:9999; box-shadow:0 0 20px #9333ea;">
+    ♫ Reproducir música
+</button>
+
+<script>
+const musica = document.getElementById("musica");
+musica.volume = 0.35;
+
+function controlMusica() {
+    const boton = document.getElementById("botonMusica");
+
+    if (musica.paused) {
+        musica.play().then(() => {
+            boton.textContent = "❚❚ Pausar música";
+        }).catch(() => {
+            alert("Comprueba el archivo musica.mp3");
+        });
+    } else {
+        musica.pause();
+        boton.textContent = "♫ Reproducir música";
+    }
+}
+</script>
+<style>
+#openLetter {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #e9d5ff;
+    cursor: pointer;
+}
+
+.regalo {
+    width: 110px;
+    margin: 0 auto 12px;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0 15px #9333ea);
+    animation: flotar 3s ease-in-out infinite;
+}
+
+.tapa {
+    transition: transform 0.8s ease;
+}
+
+.abierto .tapa {
+    transform: translate(-15px, -35px) rotate(-12deg);
+}
+
+@keyframes flotar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+</style>
+
+<script>
+const regalo = document.getElementById("openLetter");
+
+regalo.innerHTML = `
+<svg class="regalo" viewBox="0 0 160 150">
+    <rect x="30" y="65" width="100" height="75"
+          rx="5" fill="#7e22ce" stroke="#d8b4fe"/>
+    <rect x="73" y="65" width="14" height="75"
+          fill="#e9d5ff"/>
+    <g class="tapa">
+        <path d="M80 48 C10 40 40 -10 80 48
+                 C120 -10 150 40 80 48"
+              fill="none" stroke="#e9d5ff"
+              stroke-width="8"/>
+        <rect x="24" y="48" width="112" height="22"
+              rx="4" fill="#a855f7" stroke="#e9d5ff"/>
+        <rect x="73" y="48" width="14" height="22"
+              fill="#e9d5ff"/>
+    </g>
+    <g fill="#e9d5ff" font-size="16">
+        <text x="8" y="45">✧</text>
+        <text x="140" y="65">✧</text>
+        <text x="10" y="120">✧</text>
+        <text x="135" y="135">✧</text>
+    </g>
+</svg>
+<span style="font-size:20px;font-style:italic;">
+    Una sorpresa para ti
+</span>
+<br>
+<span style="font-size:12px;">
+    Abre tu regalo ♡
+</span>
+`;
+
+regalo.addEventListener("click", function(e) {
+    if (regalo.classList.contains("abierto")) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    regalo.classList.add("abierto");
+
+    setTimeout(() => {
+        regalo.click();
+        regalo.classList.remove("abierto");
+    }, 1000);
+}, true);
+</script>
+</body>
+</html>
